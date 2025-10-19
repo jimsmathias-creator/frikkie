@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Stoic Logistics — Track Package</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%230072ff'/><text x='50' y='58' font-size='48' text-anchor='middle' fill='white' font-family='Poppins,sans-serif'>S</text></svg>">
+<style>
+  /* ====== Variables & Reset ====== */
+  :root{
+    --bg-1: #070710;
+    --bg-2: #0f1724;
+    --card: rgba(255,255,255,0.04);
+    --glass: rgba(255,255,255,0.03);
+    --muted: rgba(255,255,255,0.65);
+    --accent: linear-gradient(135deg,#00d4ff,#0072ff);
+    --accent-solid: #00c6ff;
+    --success: #41d39a;
+    --danger: #ff6b6b;
+    --glass-border: rgba(255,255,255,0.06);
+    --shadow: 0 10px 30px rgba(2,6,23,0.7);
+    --max-w: 980px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(800px 400px at 10% 10%, rgba(0,114,255,0.06), transparent 10%),
+      linear-gradient(180deg,var(--bg-1),var(--bg-2));
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans","Poppins",sans-serif;
+    color:#eef2ff;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:22px;
+    gap:20px;
+  }
+
+  /* ====== Layout ====== */
+  .wrap{
+    width:100%;
+    max-width:var(--max-w);
+    display:grid;
+    grid-template-columns: 1fr 420px;
+    gap:22px;
+    align-items:start;
+  }
+
+  /* Single-column on small screens */
+  @media (max-width:920px){
+    .wrap{grid-template-columns:1fr; padding:6px}
+  }
+
+  /* ====== Left / Hero Card ====== */
+  .panel{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:16px;
+    padding:18px;
+    box-shadow:var(--shadow);
+    border:1px solid var(--glass-border);
+    overflow:hidden;
+  }
+
+  .brand {
+    display:flex;
+    gap:12px;
+    align-items:center;
+    margin-bottom:14px;
+  }
+
+  /* SVG logo circle */
+  .logo{
+    width:56px;height:56px;border-radius:12px;
+    background:linear-gradient(135deg,#0f1724,#0b1230);
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid rgba(255,255,255,0.04);
+    box-shadow: 0 6px 18px rgba(2,6,23,0.6);
+  }
+
+  .logo svg{width:36px;height:36px;display:block}
+  .brand h2{font-size:1.2rem;letter-spacing:0.2px}
+  .brand p{font-size:0.8rem;color:var(--muted);margin-top:2px}
+
+  .hero{
+    display:flex;
+    gap:16px;
+    align-items:center;
+    justify-content:space-between;
+  }
+
+  .hero-left{flex:1}
+  .hero-right{
+    width:140px;height:90px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.04);
+    background: url('') center/cover no-repeat;
+    box-shadow: inset 0 0 90px rgba(0,0,0,0.35);
+  }
+
+  .tag{
+    display:inline-flex;
+    padding:6px 10px;border-radius:999px;font-weight:600;font-size:0.78rem;
+    background:linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    border:1px solid rgba(255,255,255,0.03);
+    color:var(--muted);
+  }
+
+  .desc{margin-top:12px;color:var(--muted);font-size:0.95rem;line-height:1.45}
+
+  /* ====== Tracker Input ====== */
+  .tracker {
+    margin-top:18px;
+    display:flex;
+    gap:10px;
+    align-items:center;
+  }
+
+  .tracker input{
+    flex:1;padding:14px 16px;border-radius:12px;border:none;outline:none;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    color: #e9f0ff;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;
+    font-size:0.95rem;border:1px solid rgba(255,255,255,0.03);
+  }
+
+  .btn{
+    padding:12px 14px;border-radius:12px;border:none;cursor:pointer;
+    background:var(--accent-solid);color:#021022;font-weight:700;
+    box-shadow: 0 8px 24px rgba(0,198,255,0.12);
+    transition: transform .18s ease;
+  }
+  .btn:active{transform:translateY(2px)}
+
+  /* ====== Result Card ====== */
+  .result {
+    margin-top:18px;
+    border-radius:12px;
+    padding:14px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.03);
+  }
+
+  .result .header{
+    display:flex;gap:12px;align-items:center;justify-content:space-between;
+  }
+
+  .result .left{
+    display:flex;gap:12px;align-items:center;
+  }
+
+  .tag-small{
+    font-weight:700;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);
+    color:var(--muted);font-size:0.82rem;border:1px solid rgba(255,255,255,0.02)
+  }
+
+  .tracking-number{font-weight:800;letter-spacing:1px}
+  .status {font-weight:700;color:var(--accent-solid)}
+
+  /* ====== Progress Visual ====== */
+  .progress-wrap{margin-top:14px}
+  .progress-track{
+    height:12px;background:rgba(255,255,255,0.06);border-radius:999px;position:relative;
+    overflow:hidden;border:1px solid rgba(255,255,255,0.02)
+  }
+  .progress-fill{
+    height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,#00d4ff,#0072ff);
+    box-shadow:0 6px 28px rgba(0,114,255,0.14);
+    transition: width 900ms cubic-bezier(.2,.9,.3,1);
+  }
+  .stages{display:flex;justify-content:space-between;margin-top:10px;font-size:0.82rem;color:var(--muted)}
+  .stage-dot{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .dot{
+    width:12px;height:12px;border-radius:99px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.04)
+  }
+  .dot.active{background:var(--accent-solid);box-shadow:0 6px 18px rgba(0,198,255,0.12)}
+
+  /* ====== Timeline ====== */
+  .timeline{margin-top:12px;border-left:2px solid rgba(255,255,255,0.03);padding-left:12px}
+  .event{position:relative;padding:12px 0;border-bottom:1px dashed rgba(255,255,255,0.02)}
+  .event:last-child{border-bottom:none}
+  .event .time{font-size:0.78rem;color:var(--muted)}
+  .event h4{margin-top:6px;margin-bottom:6px;font-size:0.98rem}
+  .event p{color:var(--muted);font-size:0.92rem}
+
+  /* ====== Right Column (Map / Card) ====== */
+  .side{
+    width:100%;max-width:420px;
+    position:sticky;top:28px;
+  }
+
+  .card{
+    border-radius:16px;padding:16px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.03); box-shadow:var(--shadow);
+  }
+
+  .map {
+    width:100%;height:180px;border-radius:12px;overflow:hidden;margin-bottom:12px;
+    background: url('https://images.unsplash.com/photo-1508614999368-92600512970a?auto=format&fit=crop&w=1200&q=60') center/cover no-repeat;
+    border:1px solid rgba(255,255,255,0.03);
+  }
+
+  .meta{display:flex;gap:10px;flex-direction:column}
+  .meta .row{display:flex;justify-content:space-between;align-items:center}
+  .meta small{color:var(--muted);font-size:0.82rem}
+
+  /* ====== Loading overlay ====== */
+  .overlay {
+    position:fixed;left:0;right:0;top:0;bottom:0;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg, rgba(2,6,23,0.45), rgba(2,6,23,0.6));
+    z-index:9999;backdrop-filter: blur(6px);opacity:0;pointer-events:none;transition:opacity .18s ease;
+  }
+  .overlay.show{opacity:1;pointer-events:auto}
+  .spinner {
+    width:120px;height:120px;border-radius:999px;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.03);
+    box-shadow:0 18px 40px rgba(2,6,23,0.6);
+    padding:18px;
+  }
+  .spinner .ring{width:72px;height:72px;border-radius:999px;border:6px solid transparent;border-top-color:var(--accent-solid);animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ====== Small screens adjustments ====== */
+  @media (max-width:540px){
+    .hero-right{display:none}
+    .map{height:160px}
+    .wrap{gap:12px}
+    .panel{padding:14px}
+    .card{padding:12px}
+  }
+
+</style>
+</head>
+<body>
+
+  <!-- Loading overlay -->
+  <div id="overlay" class="overlay" aria-hidden="true">
+    <div class="spinner" role="status" aria-live="polite">
+      <div class="ring" aria-hidden="true"></div>
+      <div style="position:absolute;text-align:center;color:var(--muted);font-weight:700">Checking…</div>
+    </div>
+  </div>
+
+  <main class="wrap" role="main" aria-labelledby="main-title">
+    <!-- LEFT: Main panel -->
+    <section class="panel" aria-label="Tracking panel">
+      <div class="brand" role="banner">
+        <div class="logo" aria-hidden="true">
+          <!-- SVG logo -->
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#00d4ff"/>
+                <stop offset="1" stop-color="#0072ff"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="12" fill="url(#g)"/>
+            <path d="M18 40 L46 24 L50 28 L22 44 z" fill="rgba(255,255,255,0.95)"/>
+          </svg>
+        </div>
+
+        <div>
+          <h2 id="main-title">Stoic Logistics</h2>
+          <p>Precision. Respect. Delivery — worldwide</p>
+        </div>
+
+        <div style="margin-left:auto">
+          <span class="tag">Enterprise</span>
+        </div>
+      </div>
+
+      <div class="hero">
+        <div class="hero-left">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="flex:1">
+              <p style="color:var(--muted);font-size:0.9rem">Track a parcel instantly</p>
+              <div style="margin-top:8px">
+                <div class="tracker" role="search" aria-label="Enter tracking number">
+                  <input id="trackingInput" type="text" autocomplete="off" placeholder="Enter tracking number (e.g. PKG12345)" aria-label="Tracking number">
+                  <button id="trackBtn" class="btn" aria-label="Track package">Track</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="desc">
+            Paste your tracking number and Stoic will return live-like updates — departure, transit, and expected delivery windows. Works offline, no sign-in required.
+          </p>
+
+          <!-- Result container -->
+          <div id="resultContainer" class="result" aria-live="polite" style="display:none">
+            <div class="header">
+              <div class="left">
+                <div class="tag-small">Shipment</div>
+                <div style="margin-left:12px">
+                  <div class="tracking-number" id="displayNumber">PKG12345</div>
+                  <div class="status" id="displayStatus">In Transit</div>
+                </div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:0.85rem;color:var(--muted)">Last update</div>
+                <div id="lastUpdate" style="font-weight:700">Oct 19, 2025 — 09:34</div>
+              </div>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill" id="progressFill" style="width:0%"></div>
+              </div>
+              <div class="stages">
+                <div class="stage-dot"><div class="dot" id="dot1"></div><div style="margin-top:6px">Received</div></div>
+                <div class="stage-dot"><div class="dot" id="dot2"></div><div style="margin-top:6px">Dispatched</div></div>
+                <div class="stage-dot"><div class="dot" id="dot3"></div><div style="margin-top:6px">In Transit</div></div>
+                <div class="stage-dot"><div class="dot" id="dot4"></div><div style="margin-top:6px">Out for Delivery</div></div>
+              </div>
+            </div>
+
+            <div class="timeline" id="timeline">
+              <!-- timeline events injected by JS -->
+            </div>
+          </div>
+
+          <div id="notFound" style="display:none;margin-top:14px">
+            <div class="tag-small" style="background:rgba(255,100,100,0.06);color:var(--danger);border-color:rgba(255,100,100,0.04)">Not Found</div>
+            <p style="color:var(--muted);margin-top:8px">We couldn't find a shipment matching that number. Double-check the code or try again. Example: <strong>PKG12345</strong></p>
+          </div>
+        </div>
+
+        <div class="hero-right" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Map & metadata -->
+    <aside class="side">
+      <div class="card" role="complementary" aria-label="Shipment overview">
+        <div class="map" aria-hidden="true"></div>
+        <div class="meta">
+          <div class="row">
+            <div>
+              <div style="font-size:0.95rem;font-weight:800" id="eta">Est. Delivery</div>
+              <small style="color:var(--muted)">Based on transit profile</small>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:1.05rem;font-weight:800" id="etaDate">Oct 25, 2025</div>
+              <small style="color:var(--muted)">Mon — 9:00 AM to 6:00 PM</small>
+            </div>
+          </div>
+
+          <div style="height:10px"></div>
+
+          <div class="row">
+            <small>Current location</small><div style="font-weight:700" id="currentLocation">New York Distribution Center, USA</div>
+          </div>
+
+          <div style="height:10px"></div>
+
+          <div class="row">
+            <small>Service</small><div style="font-weight:700">Stoic Priority</div>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <div style="display:flex;justify-content:space-between;gap:8px">
+            <button class="btn" id="copyBtn" style="flex:1;background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);font-weight:700">Copy Tracking</button>
+            <button class="btn" id="shareBtn" style="flex:1">Share</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+<script>
+/* ============================
+   Simple "plugin" tracking logic
+   - Default valid tracking number: PKG12345
+   - Replace correctNumber with any string you like
+   - This is client-side only; nothing leaves the device
+   ============================ */
+
+const correctNumber = "PKG12345"; // <-- change this if you want another valid code
+const trackBtn = document.getElementById('trackBtn');
+const input = document.getElementById('trackingInput');
+const overlay = document.getElementById('overlay');
+const resultContainer = document.getElementById('resultContainer');
+const notFound = document.getElementById('notFound');
+
+const displayNumber = document.getElementById('displayNumber');
+const displayStatus = document.getElementById('displayStatus');
+const lastUpdate = document.getElementById('lastUpdate');
+
+const progressFill = document.getElementById('progressFill');
+const dots = [document.getElementById('dot1'), document.getElementById('dot2'), document.getElementById('dot3'), document.getElementById('dot4')];
+const timelineEl = document.getElementById('timeline');
+
+const etaDate = document.getElementById('etaDate');
+const currentLocation = document.getElementById('currentLocation');
+const copyBtn = document.getElementById('copyBtn');
+const shareBtn = document.getElementById('shareBtn');
+
+/* Utility: format date to readable string (absolute dates) */
+function fmtDate(d){
+  const opts = { year:'numeric', month:'short', day:'numeric' };
+  try { return new Date(d).toLocaleDateString(undefined, opts); } catch(e){ return d; }
+}
+
+/* Simulated shipment data (you can edit images/text here) */
+function shipmentData(trackingNumber){
+  // This would normally come from a server — here we synthesize realistic entries
+  const now = new Date(); // current device date
+  const events = [
+    { date: new Date(now.getTime() - (6*24*60*60*1000)), title: "Shipment created", desc: "Label created and picked up by Stoic Logistics." },
+    { date: new Date(now.getTime() - (5*24*60*60*1000)), title: "Received at Origin Hub", desc: "Package processed at Lagos Sorting Hub." },
+    { date: new Date(now.getTime() - (3*24*60*60*1000)), title: "Departed Origin", desc: "Left Lagos for international transit." },
+    { date: new Date(now.getTime() - (1*24*60*60*1000)), title: "Arrived at Destination Hub", desc: "Arrived at New York Distribution Center." },
+  ];
+
+  // Build a "realistic" payload
+  return {
+    trackingNumber,
+    status: "In Transit",
+    lastUpdate: fmtDate(new Date()),
+    eta: fmtDate(new Date(now.getTime() + (6*24*60*60*1000))), // +6 days
+    etaWindow: "9:00 AM — 6:00 PM",
+    location: "New York Distribution Center, USA",
+    progressPercent: 75,
+    history: events,
+    heroImage: "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=1200&q=70",
+    mapImage: "https://images.unsplash.com/photo-1508614999368-92600512970a?auto=format&fit=crop&w=1200&q=60"
+  };
+}
+
+/* Show overlay for n milliseconds */
+function showLoading(duration=1200){
+  overlay.classList.add('show');
+  return new Promise(resolve => setTimeout(() => {
+    overlay.classList.remove('show');
+    resolve();
+  }, duration));
+}
+
+/* Render timeline */
+function renderTimeline(events){
+  timelineEl.innerHTML = '';
+  events.slice().reverse().forEach(ev => {
+    const item = document.createElement('div');
+    item.className = 'event';
+    const time = document.createElement('div');
+    time.className = 'time';
+    time.textContent = fmtDate(ev.date);
+    const title = document.createElement('h4');
+    title.textContent = ev.title;
+    const p = document.createElement('p');
+    p.textContent = ev.desc;
+    item.appendChild(time);
+    item.appendChild(title);
+    item.appendChild(p);
+    timelineEl.appendChild(item);
+  });
+}
+
+/* Fill UI with shipment data */
+function showShipment(data){
+  notFound.style.display = 'none';
+  resultContainer.style.display = 'block';
+  displayNumber.textContent = data.trackingNumber;
+  displayStatus.textContent = data.status;
+  lastUpdate.textContent = data.lastUpdate;
+
+  // right column info
+  etaDate.textContent = data.eta;
+  currentLocation.textContent = data.location;
+
+  // progress
+  progressFill.style.width = data.progressPercent + '%';
+  // set active dots based on progress thresholds
+  const thresholds = [25,50,75,100];
+  dots.forEach((d,i) => {
+    if(data.progressPercent >= thresholds[i]) d.classList.add('active'); else d.classList.remove('active');
+  });
+
+  renderTimeline(data.history);
+
+  // set hero image in left card
+  const heroRight = document.querySelector('.hero-right');
+  heroRight.style.backgroundImage = `url('${data.heroImage}')`;
+
+  // set map image (right card)
+  const map = document.querySelector('.map');
+  map.style.backgroundImage = `url('${data.mapImage}')`;
+}
+
+/* Show not found */
+function showNotFound(term){
+  resultContainer.style.display = 'none';
+  notFound.style.display = 'block';
+  // helpful microcopy
+  notFound.querySelector('p').innerHTML = `We couldn't find a shipment for <strong>${escapeHtml(term)}</strong>. Check the number and try again. Example: <strong>PKG12345</strong>`;
+}
+
+/* Basic HTML escape */
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c])); }
+
+/* Track action */
+async function track(){
+  const term = input.value.trim();
+  if(!term){
+    alert('Please enter a tracking number.');
+    input.focus();
+    return;
+  }
+
+  // show loading
+  await showLoading(900);
+
+  // normalize
+  const normalized = term.toUpperCase();
+
+  // plugin logic: only correctNumber is valid
+  if(normalized === correctNumber){
+    const data = shipmentData(normalized);
+    showShipment(data);
+  } else {
+    showNotFound(normalized);
+  }
+}
+
+/* copy & share handlers (nice to have on mobile) */
+copyBtn.addEventListener('click', () => {
+  const txt = input.value.trim() || correctNumber;
+  navigator.clipboard?.writeText(txt).then(() => {
+    copyBtn.textContent = 'Copied!';
+    setTimeout(()=> copyBtn.textContent = 'Copy Tracking', 1500);
+  }).catch(()=> {
+    copyBtn.textContent = 'Copy';
+  });
+});
+
+shareBtn.addEventListener('click', async () => {
+  const txt = `Track ${input.value.trim() || correctNumber} — Stoic Logistics`;
+  if(navigator.share){
+    try { await navigator.share({title:'Stoic Logistics', text:txt}); } catch(e){}
+  } else {
+    alert('Share is not supported on this browser. Try copying instead.');
+  }
+});
+
+/* keyboard: enter to track */
+input.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') track();
+});
+
+/* track button */
+trackBtn.addEventListener('click', track);
+
+/* prefill with example for convenience */
+input.value = '';
+// optional: uncomment to prefill
+// input.value = correctNumber;
+
+</script>
+
+</body>
+</html>
